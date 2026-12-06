@@ -16,6 +16,12 @@
       portraitUrl: './Professional_beauty_retouch,_202603252250.png',
       portraitMode: 'bw',
       cvUrl: './media/local-uploads/kerloshanyresname.pdf',
+      portfolioPdfUrl: './kerlos-hany-portfolio .pdf',
+      heroButtons: [
+        { id: 'btn-work', labelEn: 'VIEW MY WORK', labelAr: 'استكشف أعمالي', url: '#work', style: 'primary', isDownload: false, downloadName: '', enabled: true },
+        { id: 'btn-cv', labelEn: 'DOWNLOAD CV (PDF)', labelAr: 'تحميل السيرة الذاتية (PDF)', url: './media/local-uploads/kerloshanyresname.pdf', style: 'secondary', isDownload: true, downloadName: 'Kerlos_Hany_Nassif_CV.pdf', enabled: true },
+        { id: 'btn-portfolio', labelEn: 'OFFLINE PORTFOLIO (PDF)', labelAr: 'تحميل البورتفوليو (PDF)', url: './kerlos-hany-portfolio .pdf', style: 'gold', isDownload: true, downloadName: 'Kerlos_Hany_Portfolio.pdf', enabled: true }
+      ],
       whatsapp: '201011410996',
       email: 'hkerlos@gmail.com',
       location: 'Tanta, Egypt',
@@ -1771,6 +1777,36 @@
     return typeof u === 'string' && u.trim().includes('media/storage/');
   }
 
+  function renderHeroButtons(cfg) {
+    const container = document.getElementById('hero-actions-container');
+    if (!container || !cfg) return;
+    const lang = typeof currentLang !== 'undefined' ? currentLang : 'en';
+    const list = Array.isArray(cfg.heroButtons) && cfg.heroButtons.length > 0
+      ? cfg.heroButtons
+      : getDefaultConfig().heroButtons;
+
+    const visible = list.filter(b => b && b.enabled !== false && (b.labelEn || b.labelAr));
+    if (visible.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+
+    container.innerHTML = visible.map(b => {
+      const label = lang === 'ar' ? (b.labelAr || b.labelEn) : (b.labelEn || b.labelAr);
+      const url = (b.url || '#').trim();
+      const isExt = /^https?:\/\//i.test(url);
+      const cls = b.style === 'gold'
+        ? 'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#C59367] to-[#A06620] text-[#0A0908] font-mono text-xs font-bold uppercase tracking-[0.14em] hover:brightness-110 transition-all shadow-lg'
+        : (b.style === 'secondary'
+            ? 'inline-flex items-center gap-2 pb-1.5 border-b border-[#9A9186]/50 font-mono text-xs uppercase tracking-[0.18em] text-[#9A9186] hover:text-[#F2EADF] hover:border-[#F2EADF] transition-colors'
+            : 'inline-flex items-center gap-3 pb-1.5 border-b border-[#C59367] font-mono text-xs uppercase tracking-[0.18em] text-[#F2EADF] hover:text-[#C59367] transition-colors');
+      const dlAttr = b.isDownload ? ` download="${String(b.downloadName || '').replace(/"/g, '&quot;')}"` : '';
+      const targetAttr = (isExt && !b.isDownload) ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const icon = b.isDownload ? '↓' : (isExt ? '↗' : '↓');
+      return `<a href="${String(url).replace(/"/g, '&quot;')}"${dlAttr}${targetAttr} class="${cls}"><span>${String(label).replace(/</g, '&lt;')}</span><span>${icon}</span></a>`;
+    }).join('');
+  }
+
   function renderHeroFloatingCards(cfg) {
     const lang = typeof currentLang !== 'undefined' ? currentLang : 'en';
     const c1 = (cfg && cfg.heroCard1) || {};
@@ -1824,7 +1860,10 @@
     const origToggleLanguage = toggleLanguage;
     toggleLanguage = function () {
       origToggleLanguage();
-      if (activeAppliedConfig) renderHeroFloatingCards(activeAppliedConfig);
+      if (activeAppliedConfig) {
+        renderHeroFloatingCards(activeAppliedConfig);
+        renderHeroButtons(activeAppliedConfig);
+      }
     };
     window.toggleLanguage = toggleLanguage;
 
@@ -2414,6 +2453,7 @@
 
     const cvLink = document.getElementById('cvDownloadLink');
     if (cvLink && cfg.cvUrl) cvLink.href = cfg.cvUrl;
+    renderHeroButtons(cfg);
 
     document.querySelectorAll('a[href*="wa.me/"]').forEach(a => {
       a.href = `https://wa.me/${cfg.whatsapp}`;

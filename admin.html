@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="./control-room-bridge.js?v=35"></script>
+  <script src="./control-room-bridge.js?v=36"></script>
   <style>
     body {
       background-color: #060D0C;
@@ -400,6 +400,10 @@
           <label class="block text-xs font-bold mb-1">رابط السيرة الذاتية (CV PDF)</label>
           <input id="cfg-cvUrl" dir="ltr" class="inp" />
         </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">رابط البورتفوليو الأوفلاين (Portfolio PDF)</label>
+          <input id="cfg-portfolioPdfUrl" dir="ltr" class="inp" placeholder="./kerlos-hany-portfolio .pdf" />
+        </div>
       </div>
     </section>
 
@@ -452,6 +456,18 @@
           <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">النبذة التعريفية (EN)</label><textarea id="cfg-heroSubEn" dir="ltr" rows="2" class="inp"></textarea></div>
           <div class="md:col-span-2"><label class="block text-xs font-bold mb-1">النبذة التعريفية (AR)</label><textarea id="cfg-heroSubAr" rows="2" class="inp"></textarea></div>
         </div>
+      </div>
+
+      <!-- Dynamic Hero Buttons Manager (Add / Edit / Delete / Download PDFs) -->
+      <div class="panel-card p-6 space-y-4 border-2 border-[#C59367]/35">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-base text-[#C59367]">🔘 التحكم الكامل في أزرار الواجهة الرئيسية (تعديل / إضافة / حذف)</h2>
+            <p class="text-xs text-[#9A9186] mt-0.5">تحكم في نص كل زر بالعربي والإنجليزي، والرابط أو ملف الـ PDF للتحميل، وشكل الزر، أو أضف أزراراً جديدة.</p>
+          </div>
+          <button type="button" onclick="addHeroButton()" class="px-4 py-2 rounded-full bg-[#C59367] text-[#060D0C] text-xs font-extrabold">+ إضافة زر جديد</button>
+        </div>
+        <div id="hero-buttons-editor-list" class="space-y-3"></div>
       </div>
 
       <!-- Full Header Nav, Hero Metadata & All Section Titles Control -->
@@ -937,7 +953,7 @@
     function normalizeCfg(raw, def) {
       const merged = { ...def, ...(raw || {}) };
       // Fill empty string critical fields with defaults so forms are never blank
-      ['brandName','brandTagline','logoUrl','portraitUrl','whatsapp','email','location','behanceUrl','youtubeUrl','linkedinUrl','cvUrl','availEn','availAr','heroEyebrowEn','heroEyebrowAr','heroTitle1En','heroTitle1Ar','heroTitle2En','heroTitle2Ar','heroTitle3En','heroTitle3Ar','heroBtnWorkEn','heroBtnWorkAr','heroBtnCvEn','heroBtnCvAr','heroSubEn','heroSubAr','navWorkEn','navWorkAr','navServicesEn','navServicesAr','navCinemaEn','navCinemaAr','navExperienceEn','navExperienceAr','navCtaEn','navCtaAr','heroMetaTop','heroMetaSub','heroWatermark1','heroWatermark2','heroCoordCode','heroCoordLoc','practiceTitle1En','practiceTitle1Ar','practiceTitle2En','practiceTitle2Ar','practiceTitle3En','practiceTitle3Ar','practiceDescEn','practiceDescAr','workTitle1En','workTitle1Ar','workTitle2En','workTitle2Ar','ytTitle1En','ytTitle1Ar','ytTitle2En','ytTitle2Ar','moveTitle1En','moveTitle1Ar','moveTitle2En','moveTitle2Ar','moveTitle3En','moveTitle3Ar','moveDescEn','moveDescAr','ctaTitle1En','ctaTitle1Ar','ctaTitle2En','ctaTitle2Ar','aboutEyebrowEn','aboutEyebrowAr','aboutTitle1En','aboutTitle1Ar','aboutTitle2En','aboutTitle2Ar','aboutTitle3En','aboutTitle3Ar','aboutLine1','aboutLine2','aboutLine3','aboutDescEn','aboutDescAr','firebaseUrl','firebaseApiKey','firebaseAuthEmail','adminPassword','navWorkEn','navWorkAr','navServicesEn','navServicesAr','navCinemaEn','navCinemaAr','navExperienceEn','navExperienceAr','navCtaEn','navCtaAr','heroMetaTop','heroMetaSub','heroWatermark1','heroWatermark2','heroCoordCode','heroCoordLoc','practiceTitle1En','practiceTitle1Ar','practiceTitle2En','practiceTitle2Ar','practiceTitle3En','practiceTitle3Ar','practiceDescEn','practiceDescAr','workTitle1En','workTitle1Ar','workTitle2En','workTitle2Ar','ytTitle1En','ytTitle1Ar','ytTitle2En','ytTitle2Ar','moveTitle1En','moveTitle1Ar','moveTitle2En','moveTitle2Ar','moveTitle3En','moveTitle3Ar','moveDescEn','moveDescAr','ctaTitle1En','ctaTitle1Ar','ctaTitle2En','ctaTitle2Ar'].forEach(k => {
+      ['brandName','brandTagline','logoUrl','portraitUrl','whatsapp','email','location','behanceUrl','youtubeUrl','linkedinUrl','cvUrl','portfolioPdfUrl','availEn','availAr','heroEyebrowEn','heroEyebrowAr','heroTitle1En','heroTitle1Ar','heroTitle2En','heroTitle2Ar','heroTitle3En','heroTitle3Ar','heroBtnWorkEn','heroBtnWorkAr','heroBtnCvEn','heroBtnCvAr','heroSubEn','heroSubAr','navWorkEn','navWorkAr','navServicesEn','navServicesAr','navCinemaEn','navCinemaAr','navExperienceEn','navExperienceAr','navCtaEn','navCtaAr','heroMetaTop','heroMetaSub','heroWatermark1','heroWatermark2','heroCoordCode','heroCoordLoc','practiceTitle1En','practiceTitle1Ar','practiceTitle2En','practiceTitle2Ar','practiceTitle3En','practiceTitle3Ar','practiceDescEn','practiceDescAr','workTitle1En','workTitle1Ar','workTitle2En','workTitle2Ar','ytTitle1En','ytTitle1Ar','ytTitle2En','ytTitle2Ar','moveTitle1En','moveTitle1Ar','moveTitle2En','moveTitle2Ar','moveTitle3En','moveTitle3Ar','moveDescEn','moveDescAr','ctaTitle1En','ctaTitle1Ar','ctaTitle2En','ctaTitle2Ar','aboutEyebrowEn','aboutEyebrowAr','aboutTitle1En','aboutTitle1Ar','aboutTitle2En','aboutTitle2Ar','aboutTitle3En','aboutTitle3Ar','aboutLine1','aboutLine2','aboutLine3','aboutDescEn','aboutDescAr','firebaseUrl','firebaseApiKey','firebaseAuthEmail','adminPassword','navWorkEn','navWorkAr','navServicesEn','navServicesAr','navCinemaEn','navCinemaAr','navExperienceEn','navExperienceAr','navCtaEn','navCtaAr','heroMetaTop','heroMetaSub','heroWatermark1','heroWatermark2','heroCoordCode','heroCoordLoc','practiceTitle1En','practiceTitle1Ar','practiceTitle2En','practiceTitle2Ar','practiceTitle3En','practiceTitle3Ar','practiceDescEn','practiceDescAr','workTitle1En','workTitle1Ar','workTitle2En','workTitle2Ar','ytTitle1En','ytTitle1Ar','ytTitle2En','ytTitle2Ar','moveTitle1En','moveTitle1Ar','moveTitle2En','moveTitle2Ar','moveTitle3En','moveTitle3Ar','moveDescEn','moveDescAr','ctaTitle1En','ctaTitle1Ar','ctaTitle2En','ctaTitle2Ar'].forEach(k => {
         if (!merged[k]) merged[k] = def[k];
       });
       merged.seo = { ...def.seo, ...(merged.seo || {}) };
@@ -951,6 +967,7 @@
       if (!Array.isArray(merged.projects)) merged.projects = [];
       if (!Array.isArray(merged.heroShowcaseItems)) merged.heroShowcaseItems = def.heroShowcaseItems;
       if (!Array.isArray(merged.clientLogos)) merged.clientLogos = def.clientLogos || [];
+      if (!Array.isArray(merged.heroButtons) || merged.heroButtons.length === 0) merged.heroButtons = def.heroButtons || [];
       merged.behanceOverrides = sanitizeBehanceOverridesMap(merged.behanceOverrides);
       return merged;
     }
@@ -1151,7 +1168,7 @@
 
       const simpleFields = [
         'brandName','brandTagline','logoUrl','portraitUrl','portraitMode','location','whatsapp','email',
-        'behanceUrl','youtubeUrl','linkedinUrl','cvUrl','availEn','availAr','heroEyebrowEn','heroEyebrowAr',
+        'behanceUrl','youtubeUrl','linkedinUrl','cvUrl','portfolioPdfUrl','availEn','availAr','heroEyebrowEn','heroEyebrowAr',
         'heroTitle1En','heroTitle1Ar','heroTitle2En','heroTitle2Ar','heroTitle3En','heroTitle3Ar',
         'heroBtnWorkEn','heroBtnWorkAr','heroBtnCvEn','heroBtnCvAr','heroSubEn','heroSubAr','navWorkEn','navWorkAr','navServicesEn','navServicesAr','navCinemaEn','navCinemaAr','navExperienceEn','navExperienceAr','navCtaEn','navCtaAr','heroMetaTop','heroMetaSub','heroWatermark1','heroWatermark2','heroCoordCode','heroCoordLoc','practiceTitle1En','practiceTitle1Ar','practiceTitle2En','practiceTitle2Ar','practiceTitle3En','practiceTitle3Ar','practiceDescEn','practiceDescAr','workTitle1En','workTitle1Ar','workTitle2En','workTitle2Ar','ytTitle1En','ytTitle1Ar','ytTitle2En','ytTitle2Ar','moveTitle1En','moveTitle1Ar','moveTitle2En','moveTitle2Ar','moveTitle3En','moveTitle3Ar','moveDescEn','moveDescAr','ctaTitle1En','ctaTitle1Ar','ctaTitle2En','ctaTitle2Ar','heroSlideSeconds','marqueeSpeedSeconds','navWorkEn','navWorkAr','navServicesEn','navServicesAr','navCinemaEn','navCinemaAr','navExperienceEn','navExperienceAr','navCtaEn','navCtaAr','heroMetaTop','heroMetaSub','heroWatermark1','heroWatermark2','heroCoordCode','heroCoordLoc','practiceTitle1En','practiceTitle1Ar','practiceTitle2En','practiceTitle2Ar','practiceTitle3En','practiceTitle3Ar','practiceDescEn','practiceDescAr','workTitle1En','workTitle1Ar','workTitle2En','workTitle2Ar','ytTitle1En','ytTitle1Ar','ytTitle2En','ytTitle2Ar','moveTitle1En','moveTitle1Ar','moveTitle2En','moveTitle2Ar','moveTitle3En','moveTitle3Ar','moveDescEn','moveDescAr','ctaTitle1En','ctaTitle1Ar','ctaTitle2En','ctaTitle2Ar',
         'aboutEyebrowEn','aboutEyebrowAr','aboutTitle1En','aboutTitle1Ar','aboutTitle2En','aboutTitle2Ar','aboutTitle3En','aboutTitle3Ar','aboutLine1','aboutLine2','aboutLine3','aboutDescEn','aboutDescAr','firebaseUrl','adminPassword','firebaseApiKey','firebaseAuthEmail','cloudinaryCloud','cloudinaryPreset'
@@ -1185,6 +1202,7 @@
         const opVal = typeof hbg.opacity === 'number' ? Math.round(hbg.opacity * 100) : 35;
         document.getElementById('herobg-opacity').value = Math.min(100, Math.max(5, opVal));
       }
+      renderHeroButtonsEditor();
       renderHeroBgEditor();
       renderShowcaseEditor();
       renderMarqueeEditor();
@@ -1409,6 +1427,62 @@
         return '<div class="w-16 h-12 rounded-lg bg-[#0E3E3F]/60 border border-[#C59367]/50 flex items-center justify-center text-base shrink-0">🎬</div>';
       }
       return `<img src="${esc(url)}" alt="" class="w-16 h-12 rounded-lg object-cover bg-black border border-[#C59367]/40 shrink-0" />`;
+    }
+
+    function renderHeroButtonsEditor() {
+      const box = document.getElementById('hero-buttons-editor-list');
+      if (!box) return;
+      const list = Array.isArray(cfg.heroButtons) ? cfg.heroButtons : [];
+      if (list.length === 0) {
+        box.innerHTML = '<p class="text-xs text-[#9A9186] text-center py-3">لا توجد أزرار مضافة — اضغط "+ إضافة زر جديد".</p>';
+        return;
+      }
+      box.innerHTML = list.map((b, i) => `
+        <div class="sub-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-[#C59367]">زر #${i + 1}</span>
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                <input type="checkbox" ${b.enabled !== false ? 'checked' : ''} onchange="cfg.heroButtons[${i}].enabled=this.checked" class="accent-[#C59367]" />
+                <span>إظهار</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                <input type="checkbox" ${b.isDownload ? 'checked' : ''} onchange="cfg.heroButtons[${i}].isDownload=this.checked" class="accent-[#C59367]" />
+                <span>زر تحميل ملف (Download)</span>
+              </label>
+              <button type="button" onclick="cfg.heroButtons.splice(${i},1);renderHeroButtonsEditor();showToast('تم حذف الزر')" class="px-3 py-1 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 hover:bg-red-600 hover:text-white text-xs font-bold">🗑️ حذف</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input value="${esc(b.labelEn)}" oninput="cfg.heroButtons[${i}].labelEn=this.value" dir="ltr" class="inp" placeholder="Text EN (e.g. OFFLINE PORTFOLIO)" />
+            <input value="${esc(b.labelAr)}" oninput="cfg.heroButtons[${i}].labelAr=this.value" class="inp" placeholder="النص بالعربي" />
+            <select onchange="cfg.heroButtons[${i}].style=this.value" class="inp">
+              <option value="primary" ${b.style==='primary'?'selected':''}>خط سفلي ذهبي (Primary)</option>
+              <option value="secondary" ${b.style==='secondary'?'selected':''}>خط سفلي هادئ (Secondary)</option>
+              <option value="gold" ${b.style==='gold'?'selected':''}>زر ذهبي بارز (Gold Pill)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input value="${esc(b.url)}" oninput="cfg.heroButtons[${i}].url=this.value" dir="ltr" class="inp" placeholder="الرابط أو مسار الملف (مثال: ./kerlos-hany-portfolio .pdf)" />
+            <input value="${esc(b.downloadName || '')}" oninput="cfg.heroButtons[${i}].downloadName=this.value" dir="ltr" class="inp" placeholder="اسم الملف عند التحميل (مثال: Kerlos_Portfolio.pdf)" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addHeroButton() {
+      if (!Array.isArray(cfg.heroButtons)) cfg.heroButtons = [];
+      cfg.heroButtons.push({
+        id: 'btn-' + Date.now(),
+        labelEn: 'NEW BUTTON',
+        labelAr: 'زر جديد',
+        url: '#',
+        style: 'gold',
+        isDownload: false,
+        downloadName: '',
+        enabled: true
+      });
+      renderHeroButtonsEditor();
     }
 
     /* ---------------- SHOWCASE EDITOR (DEVICE UPLOAD + EXTERNAL LINKS + DELETE) ---------------- */
@@ -2255,7 +2329,7 @@
 
       const simpleFields = [
         'brandName','brandTagline','logoUrl','portraitUrl','portraitMode','location','whatsapp','email',
-        'behanceUrl','youtubeUrl','linkedinUrl','cvUrl','availEn','availAr','heroEyebrowEn','heroEyebrowAr',
+        'behanceUrl','youtubeUrl','linkedinUrl','cvUrl','portfolioPdfUrl','availEn','availAr','heroEyebrowEn','heroEyebrowAr',
         'heroTitle1En','heroTitle1Ar','heroTitle2En','heroTitle2Ar','heroTitle3En','heroTitle3Ar',
         'heroBtnWorkEn','heroBtnWorkAr','heroBtnCvEn','heroBtnCvAr','heroSubEn','heroSubAr','navWorkEn','navWorkAr','navServicesEn','navServicesAr','navCinemaEn','navCinemaAr','navExperienceEn','navExperienceAr','navCtaEn','navCtaAr','heroMetaTop','heroMetaSub','heroWatermark1','heroWatermark2','heroCoordCode','heroCoordLoc','practiceTitle1En','practiceTitle1Ar','practiceTitle2En','practiceTitle2Ar','practiceTitle3En','practiceTitle3Ar','practiceDescEn','practiceDescAr','workTitle1En','workTitle1Ar','workTitle2En','workTitle2Ar','ytTitle1En','ytTitle1Ar','ytTitle2En','ytTitle2Ar','moveTitle1En','moveTitle1Ar','moveTitle2En','moveTitle2Ar','moveTitle3En','moveTitle3Ar','moveDescEn','moveDescAr','ctaTitle1En','ctaTitle1Ar','ctaTitle2En','ctaTitle2Ar',
         'aboutEyebrowEn','aboutEyebrowAr','aboutTitle1En','aboutTitle1Ar','aboutTitle2En','aboutTitle2Ar','aboutTitle3En','aboutTitle3Ar','aboutLine1','aboutLine2','aboutLine3','aboutDescEn','aboutDescAr','firebaseUrl','adminPassword','firebaseApiKey','firebaseAuthEmail','cloudinaryCloud','cloudinaryPreset'
