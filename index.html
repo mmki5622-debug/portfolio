@@ -1178,6 +1178,41 @@
           <label class="block font-mono text-[10px] uppercase text-[#C59367] mb-1.5" data-i18n="contactNameLbl">YOUR NAME / BRAND</label>
           <input id="inq-name" type="text" required placeholder="e.g. Ahmed / Horizon Brand" class="w-full px-4 py-3 bg-[#0A0908] border border-[#C59367]/35 text-xs text-[#F2EADF] focus:outline-none focus:border-[#C59367]" />
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-[#C59367] mb-1">EMAIL</label>
+            <input id="inq-email" type="email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 bg-[#0A0908] border border-[#C59367]/35 text-xs text-[#F2EADF] focus:outline-none focus:border-[#C59367]" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-[#C59367] mb-1">PHONE / WHATSAPP</label>
+            <input id="inq-phone" type="tel" placeholder="+20 10..." class="w-full px-3.5 py-2.5 bg-[#0A0908] border border-[#C59367]/35 text-xs text-[#F2EADF] focus:outline-none focus:border-[#C59367]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-[#C59367] mb-1">AGE</label>
+            <input id="inq-age" type="number" min="12" max="99" placeholder="25" class="w-full px-3 py-2 bg-[#0A0908] border border-[#C59367]/35 text-xs text-[#F2EADF] focus:outline-none focus:border-[#C59367]" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-[#C59367] mb-1">GENDER</label>
+            <select id="inq-gender" class="w-full px-2.5 py-2 bg-[#0A0908] border border-[#C59367]/35 text-xs text-[#F2EADF] focus:outline-none focus:border-[#C59367]">
+              <option value="Male">Male / ذكر</option>
+              <option value="Female">Female / أنثى</option>
+              <option value="Company">Company / شركة</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-[#C59367] mb-1">PLATFORM</label>
+            <select id="inq-platform" class="w-full px-2.5 py-2 bg-[#0A0908] border border-[#C59367]/35 text-xs text-[#F2EADF] focus:outline-none focus:border-[#C59367]">
+              <option value="Instagram">Instagram</option>
+              <option value="Behance">Behance</option>
+              <option value="YouTube">YouTube</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Google">Google</option>
+              <option value="Direct">Direct</option>
+            </select>
+          </div>
+        </div>
         <div>
           <label class="block font-mono text-[10px] uppercase text-[#C59367] mb-1.5" data-i18n="contactServiceLbl">SERVICE NEEDED</label>
           <select id="inq-service" class="w-full px-4 py-3 bg-[#0A0908] border border-[#C59367]/35 text-xs text-[#F2EADF] focus:outline-none focus:border-[#C59367]">
@@ -2452,5 +2487,180 @@
     })();
   </script>
 
+
+  <!-- ========================================================================
+       AUDIENCE INSIGHTS & BEHAVIOR TRACKER (FIREBASE)
+       ======================================================================== -->
+  <script>
+    (function () {
+      function getFbUrl() {
+        try {
+          if (window.__KH_INSTANT_CFG && window.__KH_INSTANT_CFG.firebaseUrl) {
+            return window.__KH_INSTANT_CFG.firebaseUrl.replace(/\/+$/, '');
+          }
+          if (window.KHControlRoom && window.KHControlRoom.getDefaultConfig) {
+            return (window.KHControlRoom.getDefaultConfig().firebaseUrl || '').replace(/\/+$/, '');
+          }
+        } catch (e) {}
+        return '';
+      }
+
+      const visitorId = localStorage.getItem('kh_visitor_id') || ('v_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
+      localStorage.setItem('kh_visitor_id', visitorId);
+      const sessionId = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+
+      const ua = navigator.userAgent || '';
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(ua);
+      let os = 'Other';
+      if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Mac/i.test(ua)) os = 'macOS';
+      else if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad|iOS/i.test(ua)) os = 'iOS';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      const ref = document.referrer || '';
+      let sourcePlatform = 'Direct';
+      if (/instagram/i.test(ref)) sourcePlatform = 'Instagram';
+      else if (/behance/i.test(ref)) sourcePlatform = 'Behance';
+      else if (/youtube|youtu\.be/i.test(ref)) sourcePlatform = 'YouTube';
+      else if (/linkedin/i.test(ref)) sourcePlatform = 'LinkedIn';
+      else if (/facebook|fb\./i.test(ref)) sourcePlatform = 'Facebook';
+      else if (/google/i.test(ref)) sourcePlatform = 'Google';
+      else if (ref) sourcePlatform = ref.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+
+      const sessionData = {
+        visitorId,
+        sessionId,
+        startedAt: new Date().toISOString(),
+        durationSec: 0,
+        clicks: 0,
+        clickedItems: {},
+        sectionsTime: {},
+        sectionsViewed: {},
+        country: 'Unknown',
+        countryCode: '',
+        city: '',
+        device: isMobile ? 'Mobile' : 'Desktop',
+        os,
+        platform: sourcePlatform,
+        lang: navigator.language || 'en'
+      };
+
+      // Fetch GeoIP
+      fetch('https://ipapi.co/json/')
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.country_name) {
+            sessionData.country = d.country_name;
+            sessionData.countryCode = d.country_code || '';
+            sessionData.city = d.city || '';
+          }
+        })
+        .catch(() => {
+          fetch('https://ipwho.is/')
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+              if (d && d.country) {
+                sessionData.country = d.country;
+                sessionData.countryCode = d.country_code || '';
+                sessionData.city = d.city || '';
+              }
+            }).catch(() => {});
+        });
+
+      // Track Clicks
+      document.addEventListener('click', (e) => {
+        sessionData.clicks += 1;
+        const target = e.target.closest('a, button, article');
+        if (target) {
+          let label = (target.getAttribute('data-i18n') || target.textContent || target.tagName || 'element').trim().replace(/\s+/g, ' ').slice(0, 36);
+          if (label) {
+            const safeKey = label.replace(/[.$#\[\]\/]/g, '_');
+            sessionData.clickedItems[safeKey] = (sessionData.clickedItems[safeKey] || 0) + 1;
+          }
+        }
+      }, { passive: true });
+
+      // Track Active Section & Time Spent per Section
+      let currentSection = 'top';
+      const trackedSections = ['top', 'clients-marquee', 'practice', 'work', 'services', 'cinema', 'motion-feature', 'experience', 'about', 'cta'];
+      if ('IntersectionObserver' in window) {
+        const secObs = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting && en.target.id) {
+              currentSection = en.target.id;
+              sessionData.sectionsViewed[currentSection] = true;
+            }
+          });
+        }, { threshold: 0.25 });
+        trackedSections.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) secObs.observe(el);
+        });
+      }
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          sessionData.durationSec += 2;
+          sessionData.sectionsTime[currentSection] = (sessionData.sectionsTime[currentSection] || 0) + 2;
+        }
+      }, 2000);
+
+      function syncSessionToFirebase(useBeacon = false) {
+        const fb = getFbUrl();
+        if (!fb) return;
+        const url = `${fb}/audienceSessions/${sessionId}.json`;
+        const payload = JSON.stringify(sessionData);
+        if (useBeacon && navigator.sendBeacon) {
+          navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }));
+        } else {
+          fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: payload }).catch(() => {});
+        }
+      }
+
+      setTimeout(() => syncSessionToFirebase(false), 4000);
+      setInterval(() => syncSessionToFirebase(false), 15000);
+      window.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') syncSessionToFirebase(true);
+      });
+      window.addEventListener('beforeunload', () => syncSessionToFirebase(true));
+
+      // Hook into Contact Form & Email to save Lead Info
+      window.saveAudienceLead = function (via) {
+        const fb = getFbUrl();
+        if (!fb) return;
+        const lead = {
+          name: (document.getElementById('inq-name')?.value || '').trim(),
+          email: (document.getElementById('inq-email')?.value || '').trim(),
+          phone: (document.getElementById('inq-phone')?.value || '').trim(),
+          age: (document.getElementById('inq-age')?.value || '').trim(),
+          gender: document.getElementById('inq-gender')?.value || 'Male',
+          platform: document.getElementById('inq-platform')?.value || sessionData.platform,
+          service: document.getElementById('inq-service')?.value || '',
+          message: (document.getElementById('inq-msg')?.value || '').trim(),
+          country: sessionData.country,
+          city: sessionData.city,
+          via: via || 'whatsapp',
+          createdAt: new Date().toISOString()
+        };
+        fetch(`${fb}/audienceLeads.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(lead)
+        }).catch(() => {});
+      };
+
+      const origSubmit = window.submitInquiryForm;
+      window.submitInquiryForm = function (e) {
+        if (window.saveAudienceLead) window.saveAudienceLead('whatsapp');
+        if (typeof origSubmit === 'function') return origSubmit.apply(this, arguments);
+      };
+      const origEmail = window.sendViaEmail;
+      window.sendViaEmail = function () {
+        if (window.saveAudienceLead) window.saveAudienceLead('email');
+        if (typeof origEmail === 'function') return origEmail.apply(this, arguments);
+      };
+    })();
+  </script>
 </body>
 </html>

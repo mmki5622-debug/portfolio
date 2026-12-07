@@ -149,6 +149,7 @@
     <!-- Navigation Tabs (ALL 10 SECTIONS) -->
     <nav class="flex flex-wrap gap-2">
       <button onclick="switchTab('seo')" data-tab="seo" class="tab-btn active px-4 py-2 rounded-full text-xs">🔍 السيو والكلمات المفتاحية</button>
+      <button onclick="switchTab('insights'); loadAudienceInsights();" data-tab="insights" class="tab-btn px-4 py-2 rounded-full text-xs">📊 إحصائيات الجمهور (Insights)</button>
       <button onclick="switchTab('brand')" data-tab="brand" class="tab-btn px-4 py-2 rounded-full text-xs">🎨 الهوية والتواصل</button>
       <button onclick="switchTab('marquee')" data-tab="marquee" class="tab-btn px-4 py-2 rounded-full text-xs">🏷️ شريط لوجوهات البراندات</button>
       <button onclick="switchTab('hero')" data-tab="hero" class="tab-btn px-4 py-2 rounded-full text-xs">✨ الواجهة وعروض 3D</button>
@@ -164,6 +165,88 @@
     <!-- ======================================================================
          TAB 1: SEO & INTERACTIVE KEYWORDS MANAGER
          ====================================================================== -->
+    
+    <!-- ======================================================================
+         TAB: AUDIENCE INSIGHTS & ANALYTICS
+         ====================================================================== -->
+    <section id="tab-insights" class="tab-panel hidden space-y-6">
+      <div class="panel-card p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-extrabold text-base text-[#C59367]">📊 إحصائيات الجمهور وتحليل الزوار (Audience Insights)</h2>
+          <p class="text-xs text-[#9A9186] mt-0.5">متابعة مباشرة لعدد الزوار، الدول، مدة البقاء، النقرات، الأقسام الأكثر مشاهدة، وبيانات العملاء المسجلين.</p>
+        </div>
+        <button type="button" onclick="loadAudienceInsights()" id="btn-refresh-insights" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#C59367] to-[#A06620] text-[#060D0C] text-xs font-extrabold hover:brightness-110 transition-all">
+          ↻ تحديث الإحصائيات الآن
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="panel-card p-5 space-y-1">
+          <div class="text-xs text-[#9A9186] font-bold">👥 إجمالي الجمهور (الزيارات)</div>
+          <div id="ins-total-visitors" class="text-3xl font-extrabold text-[#F2EADF] font-mono">0</div>
+          <div id="ins-unique-visitors" class="text-[11px] text-[#C59367]">0 زائر فريد</div>
+        </div>
+        <div class="panel-card p-5 space-y-1">
+          <div class="text-xs text-[#9A9186] font-bold">🖱️ إجمالي النقرات (Clicks)</div>
+          <div id="ins-total-clicks" class="text-3xl font-extrabold text-[#F2EADF] font-mono">0</div>
+          <div class="text-[11px] text-[#C59367]">تفاعل الزوار مع الأزرار والمشاريع</div>
+        </div>
+        <div class="panel-card p-5 space-y-1">
+          <div class="text-xs text-[#9A9186] font-bold">⏱️ متوسط مدة البقاء</div>
+          <div id="ins-avg-time" class="text-3xl font-extrabold text-[#F2EADF] font-mono">0s</div>
+          <div class="text-[11px] text-[#C59367]">متوسط وقت الجلسة الواحدة</div>
+        </div>
+        <div class="panel-card p-5 space-y-1">
+          <div class="text-xs text-[#9A9186] font-bold">📩 بيانات المستخدمين المسجلين</div>
+          <div id="ins-total-leads" class="text-3xl font-extrabold text-[#C59367] font-mono">0</div>
+          <div class="text-[11px] text-[#9A9186]">إيميل / هاتف / سن / منصة</div>
+        </div>
+      </div>
+
+      <!-- Breakdown Grids -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="panel-card p-6 space-y-3">
+          <h3 class="font-extrabold text-sm text-[#C59367]">🌍 الدول التي دخلت الموقع</h3>
+          <div id="ins-countries-list" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="panel-card p-6 space-y-3">
+          <h3 class="font-extrabold text-sm text-[#C59367]">🧩 الأقسام الأكثر مشاهدة ووقت البقاء</h3>
+          <div id="ins-sections-list" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="panel-card p-6 space-y-3">
+          <h3 class="font-extrabold text-sm text-[#C59367]">📱 المنصات والأجهزة ونوع الجمهور</h3>
+          <div id="ins-platforms-list" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="panel-card p-6 space-y-3">
+          <h3 class="font-extrabold text-sm text-[#C59367]">🔥 أكثر العناصر نقراً (Top Clicks)</h3>
+          <div id="ins-clicks-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Captured Leads Table -->
+      <div class="panel-card p-6 space-y-4">
+        <h3 class="font-extrabold text-sm text-[#C59367]">📋 سجل بيانات المستخدمين (الإيميل، الرقم، السن، النوع، المنصة)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[#C59367]/30 text-[#C59367]">
+                <th class="py-2.5 px-3">الاسم</th>
+                <th class="py-2.5 px-3">الإيميل</th>
+                <th class="py-2.5 px-3">الهاتف</th>
+                <th class="py-2.5 px-3">السن</th>
+                <th class="py-2.5 px-3">النوع</th>
+                <th class="py-2.5 px-3">الدولة</th>
+                <th class="py-2.5 px-3">المنصة</th>
+                <th class="py-2.5 px-3">الخدمة</th>
+              </tr>
+            </thead>
+            <tbody id="ins-leads-tbody" class="divide-y divide-[#C59367]/15 text-[#C9BFB2]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-seo" class="tab-panel space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left Column: Score + Google Preview + Sitemap -->
@@ -2579,7 +2662,111 @@
       reader.readAsText(file);
     }
 
+    
+    async function loadAudienceInsights() {
+      const btn = document.getElementById('btn-refresh-insights');
+      if (btn) btn.textContent = '⏳ جاري التحميل...';
+      const fb = ((cfg && cfg.firebaseUrl) || (document.getElementById('cfg-firebaseUrl')?.value) || '').replace(/\/+$/, '');
+      if (!fb) {
+        if (btn) btn.textContent = '↻ تحديث الإحصائيات الآن';
+        return;
+      }
+      try {
+        const [sessRes, leadsRes] = await Promise.all([
+          fetch(`${fb}/audienceSessions.json?t=${Date.now()}`),
+          fetch(`${fb}/audienceLeads.json?t=${Date.now()}`)
+        ]);
+        const sessObj = sessRes.ok ? (await sessRes.json() || {}) : {};
+        const leadsObj = leadsRes.ok ? (await leadsRes.json() || {}) : {};
+        const sessions = Object.values(sessObj).filter(Boolean);
+        const leads = Object.values(leadsObj).filter(Boolean).reverse();
+
+        const uniqueVisitors = new Set(sessions.map(s => s.visitorId).filter(Boolean)).size;
+        const totalClicks = sessions.reduce((acc, s) => acc + (Number(s.clicks) || 0), 0);
+        const totalSec = sessions.reduce((acc, s) => acc + (Number(s.durationSec) || 0), 0);
+        const avgSec = sessions.length ? Math.round(totalSec / sessions.length) : 0;
+
+        document.getElementById('ins-total-visitors').textContent = sessions.length;
+        document.getElementById('ins-unique-visitors').textContent = `${uniqueVisitors} زائر فريد`;
+        document.getElementById('ins-total-clicks').textContent = totalClicks;
+        document.getElementById('ins-avg-time').textContent = avgSec >= 60 ? `${Math.floor(avgSec/60)}m ${avgSec%60}s` : `${avgSec}s`;
+        document.getElementById('ins-total-leads').textContent = leads.length;
+
+        const renderBarList = (elId, mapObj, suffix = '') => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          const entries = Object.entries(mapObj).sort((a, b) => b[1] - a[1]).slice(0, 8);
+          if (entries.length === 0) {
+            el.innerHTML = '<p class="text-[#9A9186]">لا توجد بيانات مسجلة بعد</p>';
+            return;
+          }
+          const maxVal = Math.max(1, entries[0][1]);
+          el.innerHTML = entries.map(([k, v]) => `
+            <div class="space-y-1">
+              <div class="flex justify-between">
+                <span class="font-bold text-[#F2EADF] truncate">${esc(k)}</span>
+                <span class="font-mono text-[#C59367]">${v}${suffix}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#050B0A] overflow-hidden">
+                <div class="h-full bg-[#C59367]" style="width:${Math.round((v/maxVal)*100)}%"></div>
+              </div>
+            </div>
+          `).join('');
+        };
+
+        const countries = {}, sections = {}, platforms = {}, clicksMap = {};
+        sessions.forEach(s => {
+          const c = s.country || 'Unknown';
+          countries[c] = (countries[c] || 0) + 1;
+          const p = `${s.platform || 'Direct'} (${s.os || s.device || ''})`;
+          platforms[p] = (platforms[p] || 0) + 1;
+          if (s.sectionsTime) {
+            Object.entries(s.sectionsTime).forEach(([sec, t]) => {
+              sections[sec] = (sections[sec] || 0) + (Number(t) || 0);
+            });
+          }
+          if (s.clickedItems) {
+            Object.entries(s.clickedItems).forEach(([itm, cnt]) => {
+              clicksMap[itm] = (clicksMap[itm] || 0) + (Number(cnt) || 0);
+            });
+          }
+        });
+        leads.forEach(l => {
+          if (l.gender) {
+            const gKey = `النوع: ${l.gender}`;
+            platforms[gKey] = (platforms[gKey] || 0) + 1;
+          }
+        });
+
+        renderBarList('ins-countries-list', countries, ' زائر');
+        renderBarList('ins-sections-list', sections, ' ثانية');
+        renderBarList('ins-platforms-list', platforms, '');
+        renderBarList('ins-clicks-list', clicksMap, ' نقرة');
+
+        const tbody = document.getElementById('ins-leads-tbody');
+        if (tbody) {
+          tbody.innerHTML = leads.length ? leads.map(l => `
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-[#F2EADF]">${esc(l.name || '-')}</td>
+              <td class="py-2.5 px-3 font-mono" dir="ltr">${esc(l.email || '-')}</td>
+              <td class="py-2.5 px-3 font-mono" dir="ltr">${esc(l.phone || '-')}</td>
+              <td class="py-2.5 px-3 font-mono">${esc(l.age || '-')}</td>
+              <td class="py-2.5 px-3">${esc(l.gender || '-')}</td>
+              <td class="py-2.5 px-3">${esc(l.country || '-')}</td>
+              <td class="py-2.5 px-3">${esc(l.platform || '-')}</td>
+              <td class="py-2.5 px-3 text-[#C59367]">${esc(l.service || '-')}</td>
+            </tr>
+          `).join('') : '<tr><td colspan="8" class="py-4 text-center text-[#9A9186]">لا توجد بيانات مستخدمين مسجلة بعد</td></tr>';
+        }
+      } catch (e) {
+        showToast('⚠️ تعذر تحميل الإحصائيات من Firebase');
+      } finally {
+        if (btn) btn.textContent = '↻ تحديث الإحصائيات الآن';
+      }
+    }
+
     initAdmin().then(() => { syncBehanceProjectsIntoAdmin(false); });
+
   </script>
 </body>
 </html>
