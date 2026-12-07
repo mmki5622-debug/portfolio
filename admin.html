@@ -175,9 +175,18 @@
           <h2 class="font-extrabold text-base text-[#C59367]">📊 إحصائيات الجمهور وتحليل الزوار (Audience Insights)</h2>
           <p class="text-xs text-[#9A9186] mt-0.5">متابعة مباشرة لعدد الزوار، الدول، مدة البقاء، النقرات، الأقسام الأكثر مشاهدة، وبيانات العملاء المسجلين.</p>
         </div>
-        <button type="button" onclick="loadAudienceInsights()" id="btn-refresh-insights" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#C59367] to-[#A06620] text-[#060D0C] text-xs font-extrabold hover:brightness-110 transition-all">
-          ↻ تحديث الإحصائيات الآن
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-[#050B0A] p-1 rounded-full border border-[#C59367]/30">
+            <button type="button" onclick="setInsightsPeriod('day')" data-ins-period="day" class="ins-period-btn px-3 py-1.5 rounded-full text-xs font-bold text-[#C9BFB2] hover:text-[#F2EADF] transition-all">يوم</button>
+            <button type="button" onclick="setInsightsPeriod('week')" data-ins-period="week" class="ins-period-btn px-3 py-1.5 rounded-full text-xs font-bold text-[#C9BFB2] hover:text-[#F2EADF] transition-all">أسبوع</button>
+            <button type="button" onclick="setInsightsPeriod('month')" data-ins-period="month" class="ins-period-btn px-3 py-1.5 rounded-full text-xs font-bold text-[#C9BFB2] hover:text-[#F2EADF] transition-all">شهر</button>
+            <button type="button" onclick="setInsightsPeriod('year')" data-ins-period="year" class="ins-period-btn px-3 py-1.5 rounded-full text-xs font-bold text-[#C9BFB2] hover:text-[#F2EADF] transition-all">سنة</button>
+            <button type="button" onclick="setInsightsPeriod('all')" data-ins-period="all" class="ins-period-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#C59367] text-[#060D0C] transition-all">الكل</button>
+          </div>
+          <button type="button" onclick="loadAudienceInsights()" id="btn-refresh-insights" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#C59367] to-[#A06620] text-[#060D0C] text-xs font-extrabold hover:brightness-110 transition-all">
+            ↻ تحديث الإحصائيات الآن
+          </button>
+        </div>
       </div>
 
       <!-- KPI Cards -->
@@ -2663,6 +2672,122 @@
     }
 
     
+    let cachedInsightsSessions = [];
+    let cachedInsightsLeads = [];
+    let currentInsightsPeriod = 'all';
+
+    function setInsightsPeriod(period) {
+      currentInsightsPeriod = period || 'all';
+      document.querySelectorAll('.ins-period-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-ins-period') === currentInsightsPeriod;
+        btn.className = isActive
+          ? 'ins-period-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#C59367] text-[#060D0C] transition-all'
+          : 'ins-period-btn px-3 py-1.5 rounded-full text-xs font-bold text-[#C9BFB2] hover:text-[#F2EADF] transition-all';
+      });
+      renderAudienceInsights();
+    }
+
+    function filterByInsightsPeriod(items, dateField) {
+      if (currentInsightsPeriod === 'all') return items;
+      const now = Date.now();
+      const msMap = {
+        day: 24 * 60 * 60 * 1000,
+        week: 7 * 24 * 60 * 60 * 1000,
+        month: 30 * 24 * 60 * 60 * 1000,
+        year: 365 * 24 * 60 * 60 * 1000
+      };
+      const cutoff = now - (msMap[currentInsightsPeriod] || 0);
+      return items.filter(item => {
+        const rawDate = item && item[dateField];
+        if (!rawDate) return false;
+        const ts = new Date(rawDate).getTime();
+        return Number.isFinite(ts) && ts >= cutoff;
+      });
+    }
+
+    function renderAudienceInsights() {
+      const sessions = filterByInsightsPeriod(cachedInsightsSessions, 'startedAt');
+      const leads = filterByInsightsPeriod(cachedInsightsLeads, 'createdAt');
+
+      const uniqueVisitors = new Set(sessions.map(s => s.visitorId).filter(Boolean)).size;
+      const totalClicks = sessions.reduce((acc, s) => acc + (Number(s.clicks) || 0), 0);
+      const totalSec = sessions.reduce((acc, s) => acc + (Number(s.durationSec) || 0), 0);
+      const avgSec = sessions.length ? Math.round(totalSec / sessions.length) : 0;
+
+      document.getElementById('ins-total-visitors').textContent = sessions.length;
+      document.getElementById('ins-unique-visitors').textContent = `${uniqueVisitors} زائر فريد`;
+      document.getElementById('ins-total-clicks').textContent = totalClicks;
+      document.getElementById('ins-avg-time').textContent = avgSec >= 60 ? `${Math.floor(avgSec/60)}m ${avgSec%60}s` : `${avgSec}s`;
+      document.getElementById('ins-total-leads').textContent = leads.length;
+
+      const renderBarList = (elId, mapObj, suffix = '') => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const entries = Object.entries(mapObj).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        if (entries.length === 0) {
+          el.innerHTML = '<p class="text-[#9A9186]">لا توجد بيانات مسجلة في هذه الفترة</p>';
+          return;
+        }
+        const maxVal = Math.max(1, entries[0][1]);
+        el.innerHTML = entries.map(([k, v]) => `
+          <div class="space-y-1">
+            <div class="flex justify-between">
+              <span class="font-bold text-[#F2EADF] truncate">${esc(k)}</span>
+              <span class="font-mono text-[#C59367]">${v}${suffix}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#050B0A] overflow-hidden">
+              <div class="h-full bg-[#C59367]" style="width:${Math.round((v/maxVal)*100)}%"></div>
+            </div>
+          </div>
+        `).join('');
+      };
+
+      const countries = {}, sections = {}, platforms = {}, clicksMap = {};
+      sessions.forEach(s => {
+        const c = s.country || 'Unknown';
+        countries[c] = (countries[c] || 0) + 1;
+        const p = `${s.platform || 'Direct'} (${s.os || s.device || ''})`;
+        platforms[p] = (platforms[p] || 0) + 1;
+        if (s.sectionsTime) {
+          Object.entries(s.sectionsTime).forEach(([sec, t]) => {
+            sections[sec] = (sections[sec] || 0) + (Number(t) || 0);
+          });
+        }
+        if (s.clickedItems) {
+          Object.entries(s.clickedItems).forEach(([itm, cnt]) => {
+            clicksMap[itm] = (clicksMap[itm] || 0) + (Number(cnt) || 0);
+          });
+        }
+      });
+      leads.forEach(l => {
+        if (l.gender) {
+          const gKey = `النوع: ${l.gender}`;
+          platforms[gKey] = (platforms[gKey] || 0) + 1;
+        }
+      });
+
+      renderBarList('ins-countries-list', countries, ' زائر');
+      renderBarList('ins-sections-list', sections, ' ثانية');
+      renderBarList('ins-platforms-list', platforms, '');
+      renderBarList('ins-clicks-list', clicksMap, ' نقرة');
+
+      const tbody = document.getElementById('ins-leads-tbody');
+      if (tbody) {
+        tbody.innerHTML = leads.length ? leads.map(l => `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-[#F2EADF]">${esc(l.name || '-')}</td>
+            <td class="py-2.5 px-3 font-mono" dir="ltr">${esc(l.email || '-')}</td>
+            <td class="py-2.5 px-3 font-mono" dir="ltr">${esc(l.phone || '-')}</td>
+            <td class="py-2.5 px-3 font-mono">${esc(l.age || '-')}</td>
+            <td class="py-2.5 px-3">${esc(l.gender || '-')}</td>
+            <td class="py-2.5 px-3">${esc(l.country || '-')}</td>
+            <td class="py-2.5 px-3">${esc(l.platform || '-')}</td>
+            <td class="py-2.5 px-3 text-[#C59367]">${esc(l.service || '-')}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="8" class="py-4 text-center text-[#9A9186]">لا توجد بيانات مستخدمين مسجلة في هذه الفترة</td></tr>';
+      }
+    }
+
     async function loadAudienceInsights() {
       const btn = document.getElementById('btn-refresh-insights');
       if (btn) btn.textContent = '⏳ جاري التحميل...';
@@ -2678,86 +2803,9 @@
         ]);
         const sessObj = sessRes.ok ? (await sessRes.json() || {}) : {};
         const leadsObj = leadsRes.ok ? (await leadsRes.json() || {}) : {};
-        const sessions = Object.values(sessObj).filter(Boolean);
-        const leads = Object.values(leadsObj).filter(Boolean).reverse();
-
-        const uniqueVisitors = new Set(sessions.map(s => s.visitorId).filter(Boolean)).size;
-        const totalClicks = sessions.reduce((acc, s) => acc + (Number(s.clicks) || 0), 0);
-        const totalSec = sessions.reduce((acc, s) => acc + (Number(s.durationSec) || 0), 0);
-        const avgSec = sessions.length ? Math.round(totalSec / sessions.length) : 0;
-
-        document.getElementById('ins-total-visitors').textContent = sessions.length;
-        document.getElementById('ins-unique-visitors').textContent = `${uniqueVisitors} زائر فريد`;
-        document.getElementById('ins-total-clicks').textContent = totalClicks;
-        document.getElementById('ins-avg-time').textContent = avgSec >= 60 ? `${Math.floor(avgSec/60)}m ${avgSec%60}s` : `${avgSec}s`;
-        document.getElementById('ins-total-leads').textContent = leads.length;
-
-        const renderBarList = (elId, mapObj, suffix = '') => {
-          const el = document.getElementById(elId);
-          if (!el) return;
-          const entries = Object.entries(mapObj).sort((a, b) => b[1] - a[1]).slice(0, 8);
-          if (entries.length === 0) {
-            el.innerHTML = '<p class="text-[#9A9186]">لا توجد بيانات مسجلة بعد</p>';
-            return;
-          }
-          const maxVal = Math.max(1, entries[0][1]);
-          el.innerHTML = entries.map(([k, v]) => `
-            <div class="space-y-1">
-              <div class="flex justify-between">
-                <span class="font-bold text-[#F2EADF] truncate">${esc(k)}</span>
-                <span class="font-mono text-[#C59367]">${v}${suffix}</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-[#050B0A] overflow-hidden">
-                <div class="h-full bg-[#C59367]" style="width:${Math.round((v/maxVal)*100)}%"></div>
-              </div>
-            </div>
-          `).join('');
-        };
-
-        const countries = {}, sections = {}, platforms = {}, clicksMap = {};
-        sessions.forEach(s => {
-          const c = s.country || 'Unknown';
-          countries[c] = (countries[c] || 0) + 1;
-          const p = `${s.platform || 'Direct'} (${s.os || s.device || ''})`;
-          platforms[p] = (platforms[p] || 0) + 1;
-          if (s.sectionsTime) {
-            Object.entries(s.sectionsTime).forEach(([sec, t]) => {
-              sections[sec] = (sections[sec] || 0) + (Number(t) || 0);
-            });
-          }
-          if (s.clickedItems) {
-            Object.entries(s.clickedItems).forEach(([itm, cnt]) => {
-              clicksMap[itm] = (clicksMap[itm] || 0) + (Number(cnt) || 0);
-            });
-          }
-        });
-        leads.forEach(l => {
-          if (l.gender) {
-            const gKey = `النوع: ${l.gender}`;
-            platforms[gKey] = (platforms[gKey] || 0) + 1;
-          }
-        });
-
-        renderBarList('ins-countries-list', countries, ' زائر');
-        renderBarList('ins-sections-list', sections, ' ثانية');
-        renderBarList('ins-platforms-list', platforms, '');
-        renderBarList('ins-clicks-list', clicksMap, ' نقرة');
-
-        const tbody = document.getElementById('ins-leads-tbody');
-        if (tbody) {
-          tbody.innerHTML = leads.length ? leads.map(l => `
-            <tr>
-              <td class="py-2.5 px-3 font-bold text-[#F2EADF]">${esc(l.name || '-')}</td>
-              <td class="py-2.5 px-3 font-mono" dir="ltr">${esc(l.email || '-')}</td>
-              <td class="py-2.5 px-3 font-mono" dir="ltr">${esc(l.phone || '-')}</td>
-              <td class="py-2.5 px-3 font-mono">${esc(l.age || '-')}</td>
-              <td class="py-2.5 px-3">${esc(l.gender || '-')}</td>
-              <td class="py-2.5 px-3">${esc(l.country || '-')}</td>
-              <td class="py-2.5 px-3">${esc(l.platform || '-')}</td>
-              <td class="py-2.5 px-3 text-[#C59367]">${esc(l.service || '-')}</td>
-            </tr>
-          `).join('') : '<tr><td colspan="8" class="py-4 text-center text-[#9A9186]">لا توجد بيانات مستخدمين مسجلة بعد</td></tr>';
-        }
+        cachedInsightsSessions = Object.values(sessObj).filter(Boolean);
+        cachedInsightsLeads = Object.values(leadsObj).filter(Boolean).reverse();
+        renderAudienceInsights();
       } catch (e) {
         showToast('⚠️ تعذر تحميل الإحصائيات من Firebase');
       } finally {
